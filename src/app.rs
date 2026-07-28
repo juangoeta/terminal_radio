@@ -2,10 +2,18 @@ pub const GENRES: [&str; 5] = ["Jazz", "Rock", "Classical", "Ambient", "Lo-fi"];
 
 const STATION_SUFFIXES: [&str; 4] = ["FM", "Radio", "Live", "Classics"];
 
+const SONG_TITLES: [&str; 4] = [
+    "Late Night Session",
+    "Morning Drive",
+    "Live From the Booth",
+    "Golden Hour",
+];
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Screen {
     Genres,
     Stations,
+    NowPlaying,
 }
 
 pub struct App {
@@ -33,6 +41,7 @@ impl App {
             Screen::Stations => {
                 self.selected_station = (self.selected_station + 1) % STATION_SUFFIXES.len();
             }
+            Screen::NowPlaying => {}
         }
     }
 
@@ -45,15 +54,23 @@ impl App {
                 self.selected_station =
                     (self.selected_station + STATION_SUFFIXES.len() - 1) % STATION_SUFFIXES.len();
             }
+            Screen::NowPlaying => {}
         }
     }
 
-    /// Enter drills into the highlighted genre's stations; it is a no-op
-    /// once already on the Stations screen (playback isn't implemented yet).
+    /// Enter drills into the highlighted genre's stations, then into the
+    /// highlighted station's Now Playing screen; it is a no-op once already
+    /// on Now Playing (playback isn't implemented yet).
     pub fn enter(&mut self) {
-        if let Screen::Genres = self.screen {
-            self.screen = Screen::Stations;
-            self.selected_station = 0;
+        match self.screen {
+            Screen::Genres => {
+                self.screen = Screen::Stations;
+                self.selected_station = 0;
+            }
+            Screen::Stations => {
+                self.screen = Screen::NowPlaying;
+            }
+            Screen::NowPlaying => {}
         }
     }
 
@@ -62,6 +79,7 @@ impl App {
         match self.screen {
             Screen::Genres => self.quit(),
             Screen::Stations => self.screen = Screen::Genres,
+            Screen::NowPlaying => self.screen = Screen::Stations,
         }
     }
 
@@ -78,5 +96,21 @@ impl App {
             .iter()
             .map(|suffix| format!("{} {suffix}", self.current_genre()))
             .collect()
+    }
+
+    pub fn current_station_name(&self) -> String {
+        format!(
+            "{} {}",
+            self.current_genre(),
+            STATION_SUFFIXES[self.selected_station]
+        )
+    }
+
+    pub fn current_artist(&self) -> String {
+        format!("{} Collective", self.current_station_name())
+    }
+
+    pub fn current_song(&self) -> &'static str {
+        SONG_TITLES[self.selected_station]
     }
 }
