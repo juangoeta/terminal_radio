@@ -27,6 +27,8 @@ fn run(terminal: &mut ratatui::DefaultTerminal) -> std::io::Result<()> {
                 KeyCode::Char('q') => app.quit(),
                 KeyCode::Down | KeyCode::Char('j') => app.select_next(),
                 KeyCode::Up | KeyCode::Char('k') => app.select_previous(),
+                KeyCode::Enter => app.enter(),
+                KeyCode::Esc => app.back(),
                 _ => {}
             }
         }
